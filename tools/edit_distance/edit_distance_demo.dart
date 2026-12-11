@@ -1,3 +1,7 @@
+// Command-line demo: printing is its output, and relative imports keep it
+// runnable with plain `dart` (no Flutter SDK).
+// ignore_for_file: avoid_print, avoid_relative_lib_imports
+
 // Shows Levenshtein edit distance and the three places Owli uses it:
 // answer grading, search, and merging misspelled keywords in the concept
 // graph.

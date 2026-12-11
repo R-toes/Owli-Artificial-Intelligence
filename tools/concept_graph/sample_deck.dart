@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_relative_lib_imports
+
 // A sample "Data Structures" deck used by the demo script and the README.
 
 import '../../lib/features/flashcards/domain/models/flashcard.dart';

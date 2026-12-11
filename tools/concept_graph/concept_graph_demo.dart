@@ -1,3 +1,7 @@
+// Command-line demo: printing is its output, and relative imports keep it
+// runnable with plain `dart` (no Flutter SDK).
+// ignore_for_file: avoid_print, avoid_relative_lib_imports
+
 // Prints the concept graph, BFS remediation queue and DFS topic clusters for a
 // sample deck, so the algorithm can be inspected without running the app.
 //
@@ -25,7 +29,7 @@ void main(List<String> args) {
   ConceptGraph.build(cards);
   watch.stop();
 
-  print('== Concept graph: "${sampleDeckTitle}" ==');
+  print('== Concept graph: "$sampleDeckTitle" ==');
   print('Cards (nodes): ${graph.nodeCount}');
   print('Links (edges): ${graph.edgeCount}');
   print('Build time:    ${watch.elapsedMicroseconds} µs');
