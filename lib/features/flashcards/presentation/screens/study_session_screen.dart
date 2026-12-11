@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/cosmic_widgets.dart';
 import '../../domain/models/flashcard.dart';
 import '../../domain/models/study_progress.dart';
+import '../../domain/services/concept_graph.dart';
 import '../../domain/services/study_session_controller.dart';
 
 enum _SessionSaveState { idle, saving, saved, failed }
@@ -23,11 +24,20 @@ class StudySessionScreen extends StatefulWidget {
   final FutureOr<void> Function(Map<String, StudyResult> results)?
   onSessionCompleted;
 
+  /// Given the cards rated "Still learning", returns those cards plus related
+  /// cards, nearest first (see [ConceptGraph.relatedTo]). When it finds
+  /// related cards, the completion screen offers a "Review weak topics"
+  /// session; choosing it closes this screen and returns the cards to study
+  /// as the route's result.
+  final List<RelatedCard> Function(List<Flashcard> missedCards)?
+  findRelatedCards;
+
   const StudySessionScreen({
     super.key,
     required this.deckTitle,
     required this.session,
     this.onSessionCompleted,
+    this.findRelatedCards,
   });
 
   @override
@@ -39,6 +49,17 @@ class _StudySessionScreenState extends State<StudySessionScreen>
   final ScrollController _scrollController = ScrollController();
   _SessionSaveState _saveState = _SessionSaveState.idle;
   String? _saveErrorMessage;
+  List<RelatedCard>? _weakTopicQueueCache;
+
+  /// The missed cards plus related cards found by BFS. Empty when nothing was
+  /// missed or no finder was given.
+  List<RelatedCard> get _weakTopicQueue {
+    final List<RelatedCard> Function(List<Flashcard>)? finder =
+        widget.findRelatedCards;
+    final List<Flashcard> missed = session.stillLearningCards;
+    if (finder == null || missed.isEmpty) return const <RelatedCard>[];
+    return _weakTopicQueueCache ??= finder(missed);
+  }
 
   static const double _swipeRateThreshold = 95.0;
   static const Duration _ambientFloatPeriod = Duration(milliseconds: 2800);
@@ -364,6 +385,7 @@ class _StudySessionScreenState extends State<StudySessionScreen>
       _flipReactionController.value = 0.0;
       _ratingReactionController.value = 0.0;
       session.restart();
+      _weakTopicQueueCache = null;
       _saveState = _SessionSaveState.idle;
     });
 
@@ -1098,6 +1120,11 @@ class _StudySessionScreenState extends State<StudySessionScreen>
 
         const SizedBox(height: 22),
 
+        if (_weakTopicQueue.any((RelatedCard item) => !item.isSeed)) ...<Widget>[
+          _buildWeakTopicCard(_weakTopicQueue),
+          const SizedBox(height: 12),
+        ],
+
         FilledButton(
           key: const ValueKey('study_again_button'),
           onPressed: _restartSession,
@@ -1149,6 +1176,74 @@ class _StudySessionScreenState extends State<StudySessionScreen>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildWeakTopicCard(List<RelatedCard> queue) {
+    final int missed = queue.where((RelatedCard item) => item.isSeed).length;
+    final int related = queue.length - missed;
+
+    return CosmicCard(
+      key: const ValueKey('weak_topic_card'),
+      showBackPlate: false,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              CosmicIconBadge(
+                icon: Icons.bubble_chart_rounded,
+                tone: CosmicBadgeTone.violet,
+                size: 36,
+                iconSize: 18,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Review weak topics',
+                  style: TextStyle(
+                    color: AppColors.deepPlum,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Owli linked the $missed ${missed == 1 ? 'card' : 'cards'} '
+            'you missed to $related related '
+            '${related == 1 ? 'card' : 'cards'} in this deck.',
+            style: const TextStyle(
+              color: AppColors.mutedPlum,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            key: const ValueKey('review_weak_topics_button'),
+            onPressed: () {
+              Navigator.of(context).maybePop<List<Flashcard>>(
+                queue.map((RelatedCard item) => item.card).toList(),
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primaryPurple,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              shape: const StadiumBorder(),
+            ),
+            child: Text(
+              'Review ${queue.length} cards',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

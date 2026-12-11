@@ -234,6 +234,42 @@ void main() {
       expect(find.textContaining('Note'), findsWidgets);
     });
 
+    testWidgets('GlobalSearchScreen finds results despite a typo', (
+      WidgetTester tester,
+    ) async {
+      final _FakeNotesRepository notesRepository = _FakeNotesRepository(
+        subjects: const <SubjectItem>[
+          SubjectItem(id: 'subj-1', name: 'Physics', colorIndex: 0),
+        ],
+        notes: <NoteItem>[
+          NoteItem(
+            id: 'note-1',
+            subjectId: 'subj-1',
+            title: 'Relativity Notes',
+            body: 'Spacetime curvature and light cones.',
+            updatedAt: DateTime(2026, 12, 1),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          GlobalSearchScreen(
+            notesRepository: notesRepository,
+            studyRepository: MockStudyRepository(),
+            onOpenNotes: () {},
+            onOpenDecks: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'relativty curvture');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Relativity Notes'), findsOneWidget);
+    });
+
     testWidgets(
       'EmailVerificationScreen renders Cosmic card with overlapping Owli mascot',
       (WidgetTester tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/algorithms/edit_distance.dart';
 import '../../domain/services/ai_study_service.dart';
 
 /// Lightweight offline support for OW-041. Results are deliberately marked so
@@ -101,7 +102,15 @@ class LocalAiStudyService implements AiStudyService {
     await _wait();
     final Set<String> expected = _keywords(expectedAnswer);
     final Set<String> submitted = _keywords(userAnswer);
-    final int overlap = expected.intersection(submitted).length;
+    // An expected keyword counts as covered when the answer contains it or a
+    // misspelling of it ("photosynthesys"), judged by Levenshtein distance.
+    final int overlap = expected
+        .where(
+          (String keyword) => submitted.any(
+            (String word) => EditDistance.isTypoOf(keyword, word),
+          ),
+        )
+        .length;
     final double coverage = expected.isEmpty ? 0 : overlap / expected.length;
     final bool correct = coverage >= 0.45 || _normalize(userAnswer).contains(
       _normalize(expectedAnswer),

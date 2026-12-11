@@ -9,6 +9,7 @@ import '../../domain/models/deck.dart';
 import '../../domain/models/flashcard.dart';
 import '../../domain/models/study_progress.dart';
 import '../../domain/repositories/study_repository.dart';
+import '../../domain/services/concept_graph.dart';
 import '../../domain/services/spaced_repetition_scheduler.dart';
 import '../../domain/services/study_session_controller.dart';
 import 'create_deck_screen.dart';
@@ -60,6 +61,21 @@ class _DeckDetailsScreenState extends State<DeckDetailsScreen> {
 
   // Matches the current Firebase transaction limit.
   static const int _sessionLimit = 10;
+
+  // Most topics listed on the deck page.
+  static const int _topicLimit = 5;
+
+  ConceptGraph? _conceptGraphCache;
+  List<Flashcard>? _conceptGraphSource;
+
+  /// Concept graph of the whole deck, rebuilt only when the cards change.
+  ConceptGraph get _conceptGraph {
+    if (!identical(_conceptGraphSource, flashcards)) {
+      _conceptGraphCache = ConceptGraph.build(flashcards);
+      _conceptGraphSource = flashcards;
+    }
+    return _conceptGraphCache!;
+  }
 
   @override
   void initState() {
@@ -359,11 +375,19 @@ class _DeckDetailsScreenState extends State<DeckDetailsScreen> {
       cards: selected,
     );
 
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
+    final ConceptGraph graph = _conceptGraph;
+
+    final List<Flashcard>? weakTopicCards = await Navigator.of(context)
+        .push<List<Flashcard>>(
+      MaterialPageRoute<List<Flashcard>>(
         builder: (_) => StudySessionScreen(
           deckTitle: deck.title,
           session: session,
+          findRelatedCards: (List<Flashcard> missed) => graph.relatedTo(
+            missed.map((Flashcard card) => card.id),
+            maxDepth: 2,
+            limit: _sessionLimit,
+          ),
           onSessionCompleted: (Map<String, StudyResult> results) async {
             await _repository.saveSessionResults(
               deckId: deckId,
@@ -380,7 +404,21 @@ class _DeckDetailsScreenState extends State<DeckDetailsScreen> {
     if (!mounted) return;
 
     await _reload();
+
+    // The learner chose "Review weak topics" on the completion screen.
+    if (!mounted || weakTopicCards == null || weakTopicCards.isEmpty) return;
+    await _openStudySession(weakTopicCards);
   }
+
+  /// Studies one topic found by DFS, due cards first.
+  Future<void> _studyTopic(TopicCluster topic) => _runAction(() async {
+    await _openStudySession(
+      SpacedRepetitionScheduler.orderForStudy(
+        cards: topic.cards,
+        progress: _progress,
+      ),
+    );
+  });
 
   int get _gotIt => _progress
       .where((StudyProgress item) => item.lastResult == StudyResult.gotIt)
@@ -709,6 +747,8 @@ class _DeckDetailsScreenState extends State<DeckDetailsScreen> {
           const SizedBox(height: 18),
 
           _buildProgressCard(),
+
+          ..._buildTopicsSection(),
 
           if (flashcards.length > _sessionLimit)
             Padding(
@@ -1186,6 +1226,138 @@ class _DeckDetailsScreenState extends State<DeckDetailsScreen> {
         ],
       ),
     ),
+    );
+  }
+
+  /// Topics found by DFS over the deck's concept graph. Hidden until at least
+  /// two cards are linked.
+  List<Widget> _buildTopicsSection() {
+    final List<TopicCluster> topics = _conceptGraph
+        .topicClusters()
+        .where((TopicCluster topic) => topic.cards.length >= 2)
+        .take(_topicLimit)
+        .toList(growable: false);
+    if (topics.isEmpty) return const <Widget>[];
+
+    final Set<String> learnedIds = _progress
+        .where((StudyProgress item) => item.lastResult == StudyResult.gotIt)
+        .map((StudyProgress item) => item.cardId)
+        .toSet();
+
+    return <Widget>[
+      const SizedBox(height: 14),
+      CosmicEntrance(
+        index: 1,
+        child: CosmicCard(
+          key: const ValueKey('deck_topics_card'),
+          showBackPlate: true,
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  CosmicIconBadge(
+                    icon: Icons.bubble_chart_rounded,
+                    tone: CosmicBadgeTone.violet,
+                    size: 38,
+                    iconSize: 19,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Topics in this deck',
+                      style: TextStyle(
+                        color: AppColors.deepPlum,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Cards grouped by the key terms they share. Tap a topic to study it.',
+                style: TextStyle(
+                  color: AppColors.mutedPlum,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              for (int i = 0; i < topics.length; i++)
+                _buildTopicRow(topics[i], i, learnedIds),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildTopicRow(
+    TopicCluster topic,
+    int index,
+    Set<String> learnedIds,
+  ) {
+    final int total = topic.cards.length;
+    final int learned = topic.cards
+        .where((Flashcard card) => learnedIds.contains(card.id))
+        .length;
+
+    return InkWell(
+      key: ValueKey('deck_topic_$index'),
+      borderRadius: BorderRadius.circular(14),
+      onTap: _mutationsDisabled ? null : () => _studyTopic(topic),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    topic.label.join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.deepPlum,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$learned/$total learned',
+                  style: const TextStyle(
+                    color: AppColors.primaryPurple,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: AppColors.primaryPurple,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              child: LinearProgressIndicator(
+                value: total == 0 ? 0 : learned / total,
+                minHeight: 6,
+                backgroundColor: AppColors.softLavender,
+                color: AppColors.primaryPurple,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

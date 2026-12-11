@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/algorithms/fuzzy_search.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/cosmic_widgets.dart';
@@ -12,17 +13,21 @@ import '../../../notes/domain/models/note_item.dart';
 enum _SearchResultType { note, deck, card }
 
 class _SearchResult {
-  const _SearchResult({
+  _SearchResult({
     required this.type,
     required this.title,
     required this.subtitle,
-    required this.searchText,
-  });
+    required String searchText,
+  }) : titleDocument = SearchDocument(title),
+       document = SearchDocument(searchText);
 
   final _SearchResultType type;
   final String title;
   final String subtitle;
-  final String searchText;
+
+  /// Prepared once when the index loads, not on every keystroke.
+  final SearchDocument titleDocument;
+  final SearchDocument document;
 }
 
 class GlobalSearchScreen extends StatefulWidget {
@@ -125,15 +130,30 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }
   }
 
+  /// Typo-tolerant matches, best first. A match in the title outranks a match
+  /// only in the body; equal scores keep their index order.
   List<_SearchResult> get _matches {
-    final String query = _controller.text.trim().toLowerCase();
+    final String query = _controller.text.trim();
     if (query.isEmpty) return const <_SearchResult>[];
-    return _index
-        .where(
-          (_SearchResult result) =>
-              result.searchText.toLowerCase().contains(query),
-        )
+
+    final List<({int position, double score})> ranked =
+        <({int position, double score})>[];
+    for (int i = 0; i < _index.length; i++) {
+      final _SearchResult result = _index[i];
+      final double? textScore = FuzzySearch.score(query, result.document);
+      if (textScore == null) continue;
+      final double titleScore =
+          FuzzySearch.score(query, result.titleDocument) ?? 0;
+      ranked.add((position: i, score: titleScore + textScore));
+    }
+    ranked.sort((a, b) {
+      final int byScore = b.score.compareTo(a.score);
+      return byScore != 0 ? byScore : a.position.compareTo(b.position);
+    });
+
+    return ranked
         .take(100)
+        .map((({int position, double score}) item) => _index[item.position])
         .toList(growable: false);
   }
 
