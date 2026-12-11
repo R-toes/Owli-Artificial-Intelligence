@@ -58,9 +58,9 @@ The original app documentation is in [docs/OWLI_APP_README.md](docs/OWLI_APP_REA
 | Member | Contributions |
 |---|---|
 | **Calog, Chester King** | Research, testing, documentation |
-| **Camba, Ralph Vincet** | Research, testing, documentation |
-| **Crisostomo, Erix Steven L.** | Algorithm implementation and app integration, documentation, video presentation |
-| **Gonda, Paul Raimiel C.** | Algorithm implementation and app integration, documentation, video presentation |
+| **Camba, Ralph Vincent** | Research, testing, documentation |
+| **Crisostomo, Erix Steven L.** | Algorithm implementation and app integration, video presentation |
+| **Gonda, Paul Raimiel C.** | Algorithm implementation and app integration, video presentation |
 
 ---
 
