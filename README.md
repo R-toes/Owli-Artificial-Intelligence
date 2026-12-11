@@ -1,6 +1,31 @@
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=260&section=header&text=✦%20OWLI%20AI%20✦&fontSize=80&fontColor=FFFFFF&fontAlignY=38&desc=★%20Concept%20Graph%20Search%20and%20Edit%20Distance%20★&descAlignY=58&descSize=17&animation=twinkling" width="100%" />
+
+</div>
+
+<div align="center">
+
 # Owli AI: Concept Graph Search and Edit Distance
 
+### 🦉 Study smarter. Stay focused. Learn better.
+
 **AI Final Project, 4th Year Computer Science**
+
+<br/>
+
+![Flutter](https://img.shields.io/badge/Flutter-Framework-7C3AED?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-Language-8B5CF6?style=for-the-badge&logo=dart&logoColor=white)
+![Graph Search](https://img.shields.io/badge/Graph_Search-BFS_%26_DFS-A78BFA?style=for-the-badge)
+![Dynamic Programming](https://img.shields.io/badge/Dynamic_Programming-Edit_Distance-C4B5FD?style=for-the-badge)
+
+<br/>
+
+[Team](#1-team-and-contributions) • [Algorithm 1](#3-algorithm-1-concept-graph-with-bfs-and-dfs) • [Algorithm 2](#4-algorithm-2-levenshtein-edit-distance) • [Results](#6-results) • [How to run](#8-how-to-run)
+
+</div>
+
+---
 
 This repository is a fork of **Owli** ([DreiLunar/Owli](https://github.com/DreiLunar/Owli)), a Flutter + Firebase study companion app built by our 3rd-year partner team. Our task was to find classic (non-machine-learning) algorithms that fix real weaknesses in the app, and to integrate them into it.
 
@@ -456,3 +481,13 @@ dart tools/edit_distance/edit_distance_demo.dart kitten sitting
 ## 12. Acknowledgments
 
 The Owli app was designed and built by the 3rd-year development team: **Edrian Angsioco**, **Nathaniel Abrigo**, **Von Andrei Lunar** and **Christine Nicole Miranda**. This project adds AI features on top of their work.
+
+---
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=220&section=footer&text=✦%20OWLI%20AI%20✦&fontSize=55&fontColor=FFFFFF&fontAlignY=40&desc=Study%20smarter.%20Stay%20focused.%20Learn%20better.&descAlignY=60&descSize=16&animation=twinkling" width="100%" />
+
+<sub>Made with 💜 by the Owli AI team, on top of the Owli app by the Owli Development Team.</sub>
+
+</div>
