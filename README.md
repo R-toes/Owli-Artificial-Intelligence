@@ -1,298 +1,458 @@
-<div align="center">
+# Owli AI: Concept Graph Search and Edit Distance
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=260&section=header&text=✦%20OWLI%20✦&fontSize=85&fontColor=FFFFFF&fontAlignY=38&desc=★%20Your%20Smart%20Companion%20for%20Smarter%20Studying%20★&descAlignY=58&descSize=17&animation=twinkling" width="100%" />
+**AI Final Project, 4th Year Computer Science**
 
-</div>
+This repository is a fork of **Owli** ([DreiLunar/Owli](https://github.com/DreiLunar/Owli)), a Flutter + Firebase study companion app built by our 3rd-year partner team. Our task was to find classic (non-machine-learning) algorithms that fix real weaknesses in the app, and to integrate them into it.
 
-<div align="center">
+We implemented two algorithms:
 
-### 🦉 Study smarter. Stay focused. Learn better.
+| # | Algorithm | Family | What it improves in Owli |
+|---|---|---|---|
+| 1 | **Concept graph with Breadth-First Search (BFS) and Depth-First Search (DFS)** | Graph search | After a study session, finds the cards related to the ones you got wrong; groups a deck into topics automatically |
+| 2 | **Levenshtein edit distance** (Wagner–Fischer dynamic programming) | Dynamic programming | Typo-tolerant answer grading, typo-tolerant ranked search, and merging misspelled keywords in the concept graph |
 
-**An AI-powered study and productivity companion designed to make learning more organized, interactive, and efficient.**
-
-<br/>
-
-![Flutter](https://img.shields.io/badge/Flutter-Framework-7C3AED?style=for-the-badge&logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-Language-8B5CF6?style=for-the-badge&logo=dart&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-Backend-A78BFA?style=for-the-badge&logo=firebase&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Android-C4B5FD?style=for-the-badge&logo=android&logoColor=white)
-
-<br/>
-
-[Features](#-features) • [Architecture](#-application-architecture) • [Installation](#-getting-started) • [Team](#-development-team)
-
-</div>
+The original app documentation is kept in [docs/OWLI_APP_README.md](docs/OWLI_APP_README.md).
 
 ---
 
-## 💜 About Owli
+## Contents
 
-**Owli** is a mobile study companion application built to help students manage their learning materials, improve study habits, and make studying more engaging.
-
-By combining AI-assisted learning tools, flashcard management, note organization, and productivity features, Owli provides students with a convenient space to organize their academic activities and track their learning progress.
-
-Whether reviewing flashcards, creating study materials, or managing focus sessions, Owli helps students make every study session count.
-
-<div align="center">
-
-| 📚 Organized Learning | 🤖 AI-Assisted Studying | ⏱️ Better Productivity |
-|:---:|:---:|:---:|
-| Manage notes and flashcards | Generate learning materials | Build consistent study habits |
-
-</div>
-
----
-
-## ✨ Features
-
-Owli brings together learning, organization, and productivity tools in one application.
-
-### 📚 Study and Learning
-
-| Feature | Description |
-|:---|:---|
-| **Flashcard Management** | Create, organize, and manage flashcards for different subjects. |
-| **AI Flashcard Generation** | Generate flashcards from study notes and learning materials. |
-| **AI Reviewer** | Generate reviewers to help organize and summarize important information. |
-| **AI-Generated Quizzes** | Create quizzes to test knowledge and reinforce learning. |
-| **Study Summaries** | Generate concise summaries from study materials. |
-| **Spaced Repetition** | Review flashcards using a schedule designed to support long-term retention. |
-| **Search and Filters** | Find and organize notes, decks, and study materials. |
-
-### 📝 Notes and File Management
-
-| Feature | Description |
-|:---|:---|
-| **Notes Management** | Create and manage personal study notes. |
-| **Rich Text Support** | Format notes for improved readability. |
-| **PDF Attachments** | Attach PDF documents to study materials. |
-| **OCR Support** | Extract text from supported images and documents. |
-| **File Import** | Import study materials from TXT, DOCX, and CSV files. |
-| **Archive and Trash** | Keep inactive and deleted study materials organized. |
-| **Data Export and Import** | Export and import supported study data in JSON and CSV formats. |
-
-### ⏱️ Productivity and Focus
-
-| Feature | Description |
-|:---|:---|
-| **Pomodoro Timer** | Organize focused study sessions and breaks. |
-| **Live Pomodoro Notification** | Monitor ongoing focus sessions through a live notification. |
-| **Floating Study Bubble** | Access quick flashcard reviews through a draggable Owli icon. |
-| **Doomscroll Shield** | Receive reminders when spending too much time on distracting applications while study cards are due. |
-| **Home Screen Widget** | Review due flashcards and check study streaks from the home screen. |
-| **Study Reminders** | Receive reminders to maintain a consistent study routine. |
-| **Study Goals** | Set learning goals and monitor progress. |
-| **Calendar View** | View and organize study activities through a calendar. |
-| **Achievements and Streaks** | Track study consistency and celebrate learning milestones. |
-
-### 🔐 Account and Accessibility
-
-| Feature | Description |
-|:---|:---|
-| **User Authentication** | Authenticate user accounts through Firebase Authentication. |
-| **Email Verification** | Verify accounts through email. |
-| **Account Management** | Manage account information and account-related actions. |
-| **Account Deletion** | Request deletion of account-related data. |
-| **Accessibility Support** | Includes larger text, screen reader support, and reduced-motion considerations. |
+1. [Team and contributions](#1-team-and-contributions)
+2. [Problems we found in Owli](#2-problems-we-found-in-owli)
+3. [Algorithm 1: Concept graph with BFS and DFS](#3-algorithm-1-concept-graph-with-bfs-and-dfs)
+4. [Algorithm 2: Levenshtein edit distance](#4-algorithm-2-levenshtein-edit-distance)
+5. [Integration with the app](#5-integration-with-the-app)
+6. [Results](#6-results)
+7. [Testing](#7-testing)
+8. [How to run](#8-how-to-run)
+9. [Limitations and future work](#9-limitations-and-future-work)
+10. [Files added and changed](#10-files-added-and-changed)
+11. [References](#11-references)
+12. [Acknowledgments](#12-acknowledgments)
 
 ---
 
-## 🛠️ Technology Stack
+## 1. Team and contributions
 
-The application is developed using Flutter and supported by Firebase and other packages.
+| Member | Contributions |
+|---|---|
+| **Calog, Chester King** | Research, testing, documentation |
+| **Camba, Ralph Vincet** | Research, testing, documentation |
+| **Crisostomo, Erix Steven L.** | Algorithm implementation and app integration, documentation, video presentation |
+| **Gonda, Paul Raimiel C.** | Algorithm implementation and app integration, documentation, video presentation |
 
-| Technology | Purpose |
-|:---:|:---|
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" width="35"/> **Flutter** | Application framework |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg" width="35"/> **Dart** | Programming language |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" width="35"/> **Firebase** | Backend services |
-| **Firebase Authentication** | User authentication and email verification |
-| **Cloud Firestore** | Cloud-based database |
-| **Riverpod** | State management |
-| **GoRouter** | Navigation and routing |
-| **Material UI** | Interface components |
-| **Cupertino Icons** | Icon library |
+| Area | Work |
+|---|---|
+| Algorithm implementation and app integration | Built the concept graph (BFS, DFS) and edit distance, and integrated them into the app |
+| Research | Studied the Owli app and its weaknesses; compared candidate algorithms; gathered references |
+| Testing | Wrote and ran the tests; checked the features in the app |
+| Documentation (all members) | Wrote this README and the results |
+| Video presentation | Prepared the script, demo and diagrams, and presented the video |
 
 ---
-## Application Architecture
 
-Owli follows a layered application architecture consisting of the following components:
+## 2. Problems we found in Owli
+
+We read the full app (the `dev` branch: about 100 Dart files and 6 Kotlin files). Owli has decks, flashcards, a study session where cards are rated "Got it" or "Still learning", an SM-2 spaced-repetition scheduler, Gemini-based AI tools with rule-based offline fallbacks, notes, global search, a Pomodoro timer, and Android extras (floating study bubble, home-screen widget).
+
+The weaknesses our algorithms address:
+
+| Weakness | Where | Fixed by |
+|---|---|---|
+| Every flashcard is treated as unrelated to the others. When a student misses a card, the app never suggests the related cards they are probably also weak on. | Study session, deck page | Algorithm 1 (BFS) |
+| There is no view of which *topics* in a deck are strong or weak; progress is only shown per deck and per subject. | Deck page | Algorithm 1 (DFS) |
+| The offline answer grader only counts exact keyword matches, so one spelling mistake ("photosynthesys") makes a correct answer wrong. | `local_ai_study_service.dart` | Algorithm 2 |
+| Global search is a plain substring check: one typo returns nothing, and results are not ranked. | `global_search_screen.dart` | Algorithm 2 |
+
+Machine-learning approaches were out of scope for this project, so both solutions use classic algorithms and simple text rules only.
+
+---
+
+## 3. Algorithm 1: Concept graph with BFS and DFS
+
+**Code:** [lib/features/flashcards/domain/services/concept_graph.dart](lib/features/flashcards/domain/services/concept_graph.dart)
+
+### 3.1 Idea
+
+We model a deck as an undirected graph:
+
+- **Nodes** are flashcards.
+- **Edges** connect two cards that test related concepts, judged by the key terms they share.
+
+Once the deck is a graph, two classic searches answer two study questions:
+
+- **BFS:** "I got these cards wrong. What else should I review, closest concepts first?"
+- **DFS:** "What topics does this deck contain, and how well do I know each one?"
+
+### 3.2 Building the graph
+
+1. **Keyword extraction.** Each card's front and back text is lowercased, split into words, and filtered: stop words ("the", "what", "define"...), numbers and words under 3 letters are removed, and common plural endings are stripped ("stacks" → "stack", "libraries" → "library").
+2. **Typo merging.** Keywords that are misspellings of a more common keyword are merged into it using edit distance (Algorithm 2), so "algoritm" counts as "algorithm".
+3. **Inverted index.** A map from each keyword to the cards that contain it.
+4. **Common-word removal.** In decks of at least 10 cards, a keyword on more than 40% of the cards (for example the subject name) is ignored, because it says nothing about how cards differ.
+5. **Edges.** Only pairs of cards that appear together in the index are compared. Two cards are linked when they share **at least 2 keywords** and their **Jaccard similarity** is at least 0.1:
+
+   $$J(A, B) = \frac{|A \cap B|}{|A \cup B|}$$
+
+   where A and B are the two cards' keyword sets. Each card's edges are sorted strongest first, so BFS visits the closest concepts first.
+
+| Parameter | Default | Purpose |
+|---|---|---|
+| `minSharedKeywords` | 2 | A single shared generic word (like "remove") does not create a link |
+| `minSimilarity` | 0.1 | Minimum Jaccard similarity |
+| `maxKeywordShare` | 0.4 | Ignore keywords on more than 40% of cards |
+| `minCardsForKeywordShare` | 10 | Only apply the rule above to decks of 10+ cards |
+| `mergeTypos` | true | Merge misspelled keywords (edit distance) |
+
+### 3.3 BFS: weak-topic review
+
+`relatedTo(seeds, maxDepth: 2, limit: 10)` runs a **multi-source BFS**. The seeds are the cards rated "Still learning" in the session; all of them start in the queue at depth 0.
 
 ```text
-                    USER
-                      |
-                      v
-          FLUTTER PRESENTATION LAYER
-                      |
-                      v
-          STATE MANAGEMENT & NAVIGATION
-                 /          \
-                v            v
-             RIVERPOD     GOROUTER
-                 \          /
-                  v        v
-              APPLICATION LOGIC
-                      |
-          +-----------+-----------+
-          |           |           |
-          v           v           v
-    AUTHENTICATION  DATABASE   AI & STUDY
-       SERVICE      SERVICE     SERVICES
-          |           |           |
-          v           v           v
-      FIREBASE     CLOUD       FLASHCARDS
-        AUTH      FIRESTORE     QUIZZES
-                              SUMMARIES
-
-                      |
-                      v
-             DEVICE FEATURES
-                      |
-          +-----------+-----------+
-          |           |           |
-          v           v           v
-      NOTIFICATIONS WIDGETS  FLOATING BUBBLE
+relatedTo(seeds, maxDepth, limit):
+    queue   <- every seed at depth 0
+    visited <- seeds
+    result  <- []
+    while queue is not empty:
+        card <- queue.dequeue()
+        result.append(card)
+        if |result| = limit: stop
+        if card.depth = maxDepth: continue
+        for each neighbour of card, strongest link first:
+            if neighbour not in visited:
+                visited.add(neighbour)
+                neighbour.depth <- card.depth + 1
+                neighbour.via   <- card          # parent in the BFS tree
+                queue.enqueue(neighbour)
+    return result
 ```
 
-### Architecture Components
+Because BFS explores level by level, the result lists the missed cards first, then cards **one link** away, then **two links** away. Each card appears once, at its shortest distance from any missed card. We use BFS rather than DFS here because DFS would follow one chain of related cards deep into the deck before looking at the other direct neighbours, so the most relevant cards could come last.
 
-| Component | Description |
-|:---|:---|
-| Flutter | Builds the application's user interface. |
-| Riverpod | Manages application state. |
-| GoRouter | Handles application navigation. |
-| Application Logic | Coordinates application features. |
-| Firebase Authentication | Handles user authentication and email verification. |
-| Cloud Firestore | Stores and manages cloud-based application data. |
-| AI and Study Services | Supports AI-assisted learning functionality. |
-| Device Features | Supports notifications, widgets, and floating study tools. |
----
+### 3.4 DFS: topic detection
 
-## 📦 Project Dependencies
+`topicClusters()` finds the **connected components** of the graph with an iterative DFS (an explicit stack, so a large deck cannot overflow the call stack):
 
-Main dependencies declared in `pubspec.yaml`:
-
-```yaml
-dependencies:
-  flutter:
-    sdk: flutter
-
-  material_ui: ^1.1.0
-  cupertino_icons: ^1.0.8
-
-  firebase_core: ^5.2.0
-  firebase_auth: ^7.1.0
-  cloud_firestore: ^7.2.0
-
-  flutter_riverpod: ^3.5.0
-  go_router: ^18.1.4
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-
-  flutter_lints: ^6.0.0
+```text
+topicClusters():
+    visited <- {}
+    for each card in deck order:
+        if card in visited: continue
+        component <- []
+        stack <- [card];  visited.add(card)
+        while stack is not empty:
+            current <- stack.pop()
+            component.append(current)
+            for each neighbour of current:
+                if neighbour not in visited:
+                    visited.add(neighbour);  stack.push(neighbour)
+        label the component with its 3 most frequent keywords
+    return components, largest first
 ```
+
+Each component is a topic: a group of cards connected by shared terms. Cards with no links form one-card topics.
+
+### 3.5 Complexity
+
+With V cards, E edges, K distinct keywords, L the typical keyword length, and df(k) the number of cards containing keyword k:
+
+| Step | Time | Space |
+|---|---|---|
+| Keyword extraction | O(total text length) | O(V · keywords per card) |
+| Typo merging | O(K² · L²) worst case (early exit makes it much faster in practice) | O(K) |
+| Edge building via inverted index | O(Σ df(k)²), at most O(V²) per keyword | O(V + E) |
+| BFS (`relatedTo`) | **O(V + E)** | O(V) |
+| DFS (`topicClusters`) | **O(V + E)** | O(V) |
+
+On our 16-card sample deck, building the graph takes about 1–2 ms in plain Dart.
 
 ---
 
-## 🚀 Getting Started
+## 4. Algorithm 2: Levenshtein edit distance
 
-Follow these steps to set up and run Owli locally.
+**Code:** [lib/core/algorithms/edit_distance.dart](lib/core/algorithms/edit_distance.dart) and [lib/core/algorithms/fuzzy_search.dart](lib/core/algorithms/fuzzy_search.dart)
 
-### Prerequisites
+### 4.1 Idea
 
-Make sure you have the following installed:
+The **edit distance** between two words is the smallest number of single-character **insertions, deletions and substitutions** that turn one into the other. "algoritm" → "algorithm" is 1 (insert "h"). Small distances mean probable typos.
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- [Dart SDK](https://dart.dev/get-dart)
-- [Git](https://git-scm.com/)
-- [Visual Studio Code](https://code.visualstudio.com/) or Android Studio
-- Android emulator or physical Android device
+### 4.2 Dynamic programming (Wagner–Fischer)
 
-### Installation
+Let D[i][j] be the distance between the first i characters of a and the first j characters of b:
 
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/DreiLunar/Owli.git
+```text
+D[i][0] = i                      (delete i characters)
+D[0][j] = j                      (insert j characters)
+D[i][j] = min( D[i-1][j]   + 1,                      delete a[i]
+               D[i][j-1]   + 1,                      insert b[j]
+               D[i-1][j-1] + (a[i] == b[j] ? 0 : 1)  match or substitute )
 ```
 
-**2. Open the project directory**
+The answer is the bottom-right cell. Example table for "algoritm" → "algorithm" (output of our demo script):
 
-```bash
-cd Owli
+```text
+          a  l  g  o  r  i  t  h  m
+       0  1  2  3  4  5  6  7  8  9
+    a  1  0  1  2  3  4  5  6  7  8
+    l  2  1  0  1  2  3  4  5  6  7
+    g  3  2  1  0  1  2  3  4  5  6
+    o  4  3  2  1  0  1  2  3  4  5
+    r  5  4  3  2  1  0  1  2  3  4
+    i  6  5  4  3  2  1  0  1  2  3
+    t  7  6  5  4  3  2  1  0  1  2
+    m  8  7  6  5  4  3  2  1  1  1     -> distance 1
 ```
 
-**3. Install dependencies**
+### 4.3 Optimizations
 
-```bash
-flutter pub get
-```
+- **Two rows only.** Each row depends only on the row above, so we keep two rows: **O(m · n) time, O(min(m, n)) memory**.
+- **Early exit.** When a maximum `max` is given (the typo limit), the computation stops as soon as every cell in a row exceeds it, because the values in later rows cannot decrease.
+- **Length check.** If the lengths differ by more than `max`, the answer is known without building any table.
 
-**4. Configure Firebase**
+### 4.4 Prefix distance
 
-Ensure the Firebase project configuration files and platform setup are available.
+`prefixDistance(query, text)` is the same table, but the answer is the **smallest value in the last row**. That gives the distance from the query to the closest *beginning* of the text. "colision" is 2 edits from "collisions" but only 1 from its prefix "collision". This handles plurals and typos made while a word is still being typed.
 
-For additional instructions, visit the [FlutterFire documentation](https://firebase.google.com/docs/flutter/setup).
+### 4.5 Typo rule
 
-**5. Run the application**
+`EditDistance.isTypoOf(a, b)` accepts two words as the same word when:
 
-```bash
-flutter run
-```
+| Shorter word's length | Edits allowed |
+|---|---|
+| 1–4 letters | 0 (one edit turns "tree" into "free") |
+| 5–8 letters | 1 |
+| 9+ letters | 2 |
+
+and both words start with the same letter. Studies of spelling errors found that the first letter is rarely the wrong one [9], and most misspellings are a single edit [3].
+
+### 4.6 Where it is used
+
+| Use | How |
+|---|---|
+| **Answer grading** (offline fallback) | An expected keyword counts as covered if the answer contains it *or a typo of it*. The pass mark (45% of keywords) is unchanged. |
+| **Global search** | Each query word is scored by its best match in a result: exact word 0.95, start of a word 0.85, typo 0.75 (−0.15 per extra edit), typo of the start of a word 0.70. Every query word must match. If the whole query appears as written, the result scores 1.0. Title matches rank above body matches. |
+| **Concept graph** | Keywords are visited from most to least frequent; each is merged into an earlier keyword it is a typo of, so the more common spelling wins. |
 
 ---
 
-## 🧪 Testing and Code Analysis
+## 5. Integration with the app
 
-Run the Flutter test suite:
+All algorithm code is plain Dart with no Flutter or Firebase imports, so it can be tested and explained on its own. The screens only call it.
+
+### 5.1 "Review weak topics" (BFS)
+
+1. The student studies a deck and rates some cards "Still learning".
+2. On the **Session Complete** screen, a new **Review weak topics** card appears: *"Owli linked the 2 cards you missed to 5 related cards in this deck."* It is shown only when BFS found related cards.
+3. Tapping **Review N cards** starts a new session with the missed cards first, then related cards by distance (up to 10, the app's session limit).
+
+Files: [study_session_screen.dart](lib/features/flashcards/presentation/screens/study_session_screen.dart) (new optional `findRelatedCards` parameter and the card), [deck_details_screen.dart](lib/features/flashcards/presentation/screens/deck_details_screen.dart) (builds the graph for the whole deck and starts the follow-up session).
+
+### 5.2 "Topics in this deck" (DFS)
+
+The deck page shows up to 5 topics (connected components with 2+ cards). Each row shows the topic's top keywords, "x/y learned" and a progress bar. Tapping a topic starts a session with that topic's cards, due cards first (using the app's existing spaced-repetition order). The graph is rebuilt only when the deck's cards change.
+
+### 5.3 Typo tolerance (edit distance)
+
+- **AI Reviewer, offline mode:** [local_ai_study_service.dart](lib/features/flashcards/data/services/local_ai_study_service.dart), method `evaluateAnswer`.
+- **Global search:** [global_search_screen.dart](lib/features/home/presentation/screens/global_search_screen.dart). Each result's text is prepared once when the search index loads, not on every keystroke.
+
+---
+
+## 6. Results
+
+All results below come from the demo scripts in [tools/](tools/) run on a 16-card sample deck, "Data Structures Midterm" ([tools/concept_graph/sample_deck.dart](tools/concept_graph/sample_deck.dart)).
+
+### 6.1 Concept graph
+
+16 cards, 12 edges, 1 typo merge ("dequeued" → "dequeue"). Topics found by DFS:
+
+```mermaid
+graph LR
+  subgraph T0["bucket / collision / hash"]
+    c11["c11: What is a hash table?"]
+    c12["c12: What is a hash collision?"]
+    c13["c13: How does chaining resolve collisions?"]
+    c16["c16: What is open addressing?"]
+  end
+  subgraph T1["stack / top / add"]
+    c01["c01: What is a stack?"]
+    c02["c02: What does the push operation do on a stack?"]
+    c03["c03: What does pop return?"]
+  end
+  subgraph T2["binary / tree / height"]
+    c08["c08: What is a binary search tree?"]
+    c09["c09: What is the height of a balanced binary tree with n nodes?"]
+    c10["c10: What is an AVL tree?"]
+  end
+  subgraph T3["dequeue / front / queue"]
+    c04["c04: What is a queue?"]
+    c05["c05: What does dequeue do?"]
+  end
+  subgraph T4["first / graph / search"]
+    c06["c06: Which traversal of a graph uses a queue?"]
+    c07["c07: Which traversal of a graph uses a stack or recursion?"]
+  end
+  subgraph T5["case / largest / pivot"]
+    c14["c14: What is the worst-case time of quicksort?"]
+  end
+  subgraph T6["equal / first / half"]
+    c15["c15: Why is merge sort stable?"]
+  end
+  c01 ---|stack| c02
+  c01 ---|stack| c03
+  c02 ---|stack| c03
+  c04 ---|queue| c05
+  c06 ---|traversal| c07
+  c08 ---|binary| c09
+  c08 ---|search| c10
+  c09 ---|binary| c10
+  c11 ---|hash| c12
+  c11 ---|hash| c13
+  c12 ---|hash| c13
+  c13 ---|collision| c16
+```
+
+The five multi-card topics match how a person would group the deck: hashing, stacks, trees, queues and graph traversal. The two sorting cards share no key terms, so they stay separate.
+
+**BFS weak-topic queue** when the student misses c03 ("What does pop return?") and c11 ("What is a hash table?"):
+
+```text
+ 1. depth 0  c03  seed      What does pop return?
+ 2. depth 0  c11  seed      What is a hash table?
+ 3. depth 1  c02  via c03   What does the push operation do on a stack?
+ 4. depth 1  c01  via c03   What is a stack?
+ 5. depth 1  c12  via c11   What is a hash collision?
+ 6. depth 1  c13  via c11   How does chaining resolve collisions?
+ 7. depth 2  c16  via c13   What is open addressing?
+```
+
+Before this project, the app would only offer to re-study c03 and c11. The queue now also covers the surrounding concepts, and "open addressing" is reached in two steps through "chaining".
+
+### 6.2 Answer grading
+
+Expected answer: *"Photosynthesis converts sunlight into chemical energy."* (pass = 45% of keywords)
+
+| Student answer | Before (exact match) | After (edit distance) |
+|---|---|---|
+| "photosynthesys converts sunlite to chemicle energi" | 17%, **fail** | 50%, **pass** |
+| "Fotosynthesis makes sugar from water." | 0%, fail | 0%, fail |
+| "Plants absorb water through their roots." | 0%, fail | 0%, fail |
+
+Spelling mistakes no longer fail a correct answer, while unrelated answers still fail.
+
+### 6.3 Search
+
+| Query | Before (substring) | After (ranked, with score) |
+|---|---|---|
+| "colision" | no results | c12 0.75, c13 0.70, c16 0.70 |
+| "binery tree" | no results | c08 0.85, c09 0.85, c10 0.85 |
+| "quee" | no results | no results (4-letter words need an exact match, by design) |
+| "stack" | c01, c02, c03, c07 | c01, c02, c03, c07 (all 1.00) |
+
+Exact searches return the same results as before; misspelled searches now find the right cards.
+
+---
+
+## 7. Testing
+
+| Test file | Tests | Covers |
+|---|---|---|
+| [test/core/algorithms/edit_distance_test.dart](test/core/algorithms/edit_distance_test.dart) | 16 | Textbook distances (kitten/sitting = 3), symmetry, empty strings, early exit, two-row result equals the full table for 196 word pairs, prefix distance, typo rule |
+| [test/core/algorithms/fuzzy_search_test.dart](test/core/algorithms/fuzzy_search_test.dart) | 10 | Phrase, exact, prefix and typo scores; every word must match; non-English letters |
+| [test/features/flashcards/concept_graph_test.dart](test/features/flashcards/concept_graph_test.dart) | 18 | Keyword rules, edge rules, typo merging, BFS order, depth, parents and limits, DFS components and labels |
+| [test/features/flashcards/local_ai_answer_grading_test.dart](test/features/flashcards/local_ai_answer_grading_test.dart) | 3 | Grading accepts misspelled correct answers and rejects wrong ones |
+| [test/features/flashcards/weak_topic_review_test.dart](test/features/flashcards/weak_topic_review_test.dart) | 3 | The Review weak topics card appears, hides, and returns the right cards |
+| [test/features/cosmic_ai_screens_test.dart](test/features/cosmic_ai_screens_test.dart) | +1 | Search finds a note from a misspelled query |
+
+The 44 algorithm tests (first three files) use only Dart and pass. The app tests need the Flutter SDK:
 
 ```bash
 flutter test
-```
-
-Analyze the project for potential issues:
-
-```bash
 flutter analyze
 ```
 
 ---
 
-## 📱 Application Preview
+## 8. How to run
 
-<div align="center">
+**The app** (requires the Flutter SDK and the Firebase setup described in [docs/OWLI_APP_README.md](docs/OWLI_APP_README.md)):
 
-### A Look Inside Owli
+```bash
+flutter pub get
+flutter run
+```
 
-| Home Screen | Flashcards | Study Dashboard |
-|:---:|:---:|:---:|
-| ![Home Screen](screenshots/home.png) | ![Flashcards](screenshots/flashcards.png) | ![Dashboard](screenshots/dashboard.png) |
+**The demo scripts** (plain Dart, no Flutter needed):
 
-</div>
+```bash
+# Concept graph: keywords, edges, BFS queue and DFS topics
+dart tools/concept_graph/concept_graph_demo.dart
+
+# Concept graph as a Mermaid diagram
+dart tools/concept_graph/concept_graph_demo.dart --mermaid
+
+# Edit distance: DP table, grading and search before/after
+dart tools/edit_distance/edit_distance_demo.dart
+
+# DP table for any two words
+dart tools/edit_distance/edit_distance_demo.dart kitten sitting
+```
 
 ---
 
-## 👥 Development Team
+## 9. Limitations and future work
 
-Meet the team behind Owli!
-
-| Contributor | GitHub Account |
-|:---:|:---:|
-| **Edrian Angsioco** | [@monkozen](https://github.com/monkozen) |
-| **Nathaniel Abrigo** | [@Invxty](https://github.com/Invxty) |
-| **Von Andrei Lunar** | [@DreiLunar](https://github.com/DreiLunar) |
-| **Christine Nicole Miranda** | [@Tinintinti](https://github.com/Tinintinti) |
+- **Links need shared words.** Two cards about the same idea in different words ("LIFO" and "last in, first out") are not linked. Synonym lists or k-gram matching could help.
+- **Two shared keywords are required for a link.** This avoids weak links but can miss links between very short cards. The threshold is a parameter.
+- **Sound-alike spellings are not caught.** "Fotosynthesis" is not matched to "photosynthesis" because the first letter differs. A phonetic algorithm such as Soundex could handle this.
+- **A swap of two letters costs 2 edits** ("teh" → "the"). The Damerau–Levenshtein variant counts it as 1.
+- **Some different words look like typos.** "stack" and "stick" are 1 edit apart, so they are treated as the same word.
+- **The graph covers one deck.** Linking cards across decks would need all decks loaded at once.
+- **English only.** Stop words and plural rules are English; search itself works with any alphabet.
 
 ---
 
-<div align="center">
+## 10. Files added and changed
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=220&section=footer&text=✦%20OWLI%20✦&fontSize=55&fontColor=FFFFFF&fontAlignY=40&desc=Study%20smarter.%20Stay%20focused.%20Learn%20better.&descAlignY=60&descSize=16&animation=twinkling" width="100%" />
+**Added**
 
-<sub>Made with 💜 by the Owli Development Team.</sub>
+| File | Purpose |
+|---|---|
+| `lib/features/flashcards/domain/services/concept_graph.dart` | Algorithm 1: graph building, BFS, DFS |
+| `lib/core/algorithms/edit_distance.dart` | Algorithm 2: Levenshtein distance, prefix distance, typo rule |
+| `lib/core/algorithms/fuzzy_search.dart` | Typo-tolerant search scoring |
+| `tools/concept_graph/` | Concept graph demo and sample deck |
+| `tools/edit_distance/` | Edit distance demo |
+| `test/core/algorithms/*`, `test/features/flashcards/concept_graph_test.dart`, `local_ai_answer_grading_test.dart`, `weak_topic_review_test.dart` | Tests |
+| `docs/OWLI_APP_README.md` | The original app README |
 
-<sub>© 2026 Owli. All rights reserved.</sub>
+**Changed** (existing app files)
 
-</div>
+| File | Change |
+|---|---|
+| `study_session_screen.dart` | Review weak topics card |
+| `deck_details_screen.dart` | Builds the concept graph; Topics in this deck section |
+| `local_ai_study_service.dart` | Typo-tolerant answer grading |
+| `global_search_screen.dart` | Typo-tolerant, ranked search |
+| `test/features/cosmic_ai_screens_test.dart` | One added search test |
+
+---
+
+## 11. References
+
+1. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press. (Breadth-first search, depth-first search, dynamic programming.)
+2. Russell, S., & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* (4th ed.). Pearson. (Uninformed search: BFS and DFS.)
+3. Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors. *Communications of the ACM, 7*(3), 171–176.
+4. Hopcroft, J., & Tarjan, R. (1973). Algorithm 447: Efficient algorithms for graph manipulation. *Communications of the ACM, 16*(6), 372–378. (Connected components with DFS.)
+5. Jaccard, P. (1912). The distribution of the flora in the alpine zone. *New Phytologist, 11*(2), 37–50.
+6. Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady, 10*(8), 707–710.
+7. Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to Information Retrieval*. Cambridge University Press. (Inverted indexes, stop words, edit distance for tolerant retrieval.)
+8. Wagner, R. A., & Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM, 21*(1), 168–173.
+9. Pollock, J. J., & Zamora, A. (1984). Automatic spelling correction in scientific and scholarly text. *Communications of the ACM, 27*(4), 358–368.
+10. DreiLunar et al. (2026). *Owli* [Source code]. GitHub. https://github.com/DreiLunar/Owli
+
+---
+
+## 12. Acknowledgments
+
+The Owli app was designed and built by the 3rd-year development team: **Edrian Angsioco**, **Nathaniel Abrigo**, **Von Andrei Lunar** and **Christine Nicole Miranda**. This project adds AI features on top of their work.

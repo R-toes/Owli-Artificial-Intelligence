@@ -8,12 +8,14 @@ import 'package:owli/features/flashcards/domain/models/study_progress.dart';
 import 'package:owli/features/flashcards/domain/services/study_session_controller.dart';
 import 'package:owli/features/flashcards/presentation/screens/study_session_screen.dart';
 
+import 'test_study_fixtures.dart';
+
 void main() {
   late MockStudyStore store;
   late StudySessionController session;
 
   setUp(() {
-    store = MockStudyStore();
+    store = createTestStudyStore();
 
     session = StudySessionController(
       deckId: 'deck_001',
@@ -64,7 +66,6 @@ void main() {
   }
 
   group('Asynchronous Session Saving', () {
-    // TEST 1
     testWidgets('Shows saving state until persistence completes', (
       tester,
     ) async {
@@ -90,7 +91,7 @@ void main() {
         findsOneWidget,
       );
 
-      expect(find.text('Session completed!'), findsNothing);
+      expect(find.text('Session Complete!'), findsNothing);
 
       expect(find.byKey(const ValueKey('finish_study_button')), findsNothing);
 
@@ -104,12 +105,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Session completed!'), findsOneWidget);
+      expect(find.text('Session Complete!'), findsOneWidget);
 
       expect(find.byKey(const ValueKey('session_saving_state')), findsNothing);
     });
 
-    // TEST 2
     testWidgets('Failed saving preserves study outcomes', (tester) async {
       await pumpStudyScreen(
         tester,
@@ -129,10 +129,9 @@ void main() {
 
       expect(find.byKey(const ValueKey('session_save_error')), findsOneWidget);
 
-      expect(find.text('Session completed!'), findsNothing);
+      expect(find.text('Session Complete!'), findsNothing);
     });
 
-    // TEST 3
     testWidgets('Retry saves the same results without duplicate calls', (
       tester,
     ) async {
@@ -180,12 +179,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Session completed!'), findsOneWidget);
+      expect(find.text('Session Complete!'), findsOneWidget);
 
       expect(find.byKey(const ValueKey('session_save_error')), findsNothing);
     });
 
-    // TEST 4
     testWidgets('User can leave after an unsuccessful save', (tester) async {
       await configureViewport(tester);
 
@@ -237,7 +235,6 @@ void main() {
       expect(find.text('Open Study'), findsOneWidget);
     });
 
-    // TEST 5
     testWidgets('Incomplete study does not call persistence', (tester) async {
       var saveCalls = 0;
 
@@ -258,7 +255,6 @@ void main() {
       expect(session.isCompleted, isFalse);
     });
 
-    // TEST 6
     testWidgets('Study Again resets the asynchronous save state', (
       tester,
     ) async {
@@ -291,10 +287,9 @@ void main() {
 
       expect(saveCalls, 2);
 
-      expect(find.text('Session completed!'), findsOneWidget);
+      expect(find.text('Session Complete!'), findsOneWidget);
     });
 
-    // TEST 7
     testWidgets('Finishing a save after disposal causes no error', (
       tester,
     ) async {
