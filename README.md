@@ -10,8 +10,6 @@
 
 ### 🦉 Study smarter. Stay focused. Learn better.
 
-**AI Final Project, 4th Year Computer Science**
-
 <br/>
 
 ![Flutter](https://img.shields.io/badge/Flutter-Framework-7C3AED?style=for-the-badge&logo=flutter&logoColor=white)
