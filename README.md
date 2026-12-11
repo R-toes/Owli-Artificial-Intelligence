@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=260&section=header&text=✦%20OWLI%20AI%20✦&fontSize=80&fontColor=FFFFFF&fontAlignY=38&desc=★%20Concept%20Graph%20Search%20and%20Edit%20Distance%20★&descAlignY=58&descSize=17&animation=twinkling" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=260&section=header&text=✦%20OWLI%20✦&fontSize=85&fontColor=FFFFFF&fontAlignY=38&desc=★%20Concept%20Graph%20Search%20and%20Edit%20Distance%20★&descAlignY=58&descSize=17&animation=twinkling" width="100%" />
 
 </div>
 
 <div align="center">
 
-# Owli AI: Concept Graph Search and Edit Distance
+# Owli: Concept Graph Search and Edit Distance
 
 ### 🦉 Study smarter. Stay focused. Learn better.
 
@@ -484,8 +484,8 @@ The Owli app was designed and built by the 3rd-year development team: **Edrian A
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=220&section=footer&text=✦%20OWLI%20AI%20✦&fontSize=55&fontColor=FFFFFF&fontAlignY=40&desc=Study%20smarter.%20Stay%20focused.%20Learn%20better.&descAlignY=60&descSize=16&animation=twinkling" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6D28D9,50:8B5CF6,100:C4B5FD&height=220&section=footer&text=✦%20OWLI%20✦&fontSize=55&fontColor=FFFFFF&fontAlignY=40&desc=Study%20smarter.%20Stay%20focused.%20Learn%20better.&descAlignY=60&descSize=16&animation=twinkling" width="100%" />
 
-<sub>Made with 💜 by the Owli AI team, on top of the Owli app by the Owli Development Team.</sub>
+<sub>Made with 💜 by the Owli team, on top of the Owli app by the Owli Development Team.</sub>
 
 </div>
