@@ -19,7 +19,7 @@
 
 <br/>
 
-[Team](#1-team-and-contributions) • [Algorithm 1](#3-algorithm-1-concept-graph-with-bfs-and-dfs) • [Algorithm 2](#4-algorithm-2-levenshtein-edit-distance) • [Results](#6-results) • [How to run](#8-how-to-run)
+[Team](#1-team-and-contributions) • [Algorithm 1](#3-algorithm-1-concept-graph-with-bfs-and-dfs) • [Algorithm 2](#4-algorithm-2-levenshtein-edit-distance) • [Code](#6-where-the-code-is) • [Results](#7-results) • [How to run](#9-how-to-run)
 
 </div>
 
@@ -43,12 +43,13 @@ The original app documentation is in [docs/OWLI_APP_README.md](docs/OWLI_APP_REA
 3. [Algorithm 1: Concept graph with BFS and DFS](#3-algorithm-1-concept-graph-with-bfs-and-dfs)
 4. [Algorithm 2: Levenshtein edit distance](#4-algorithm-2-levenshtein-edit-distance)
 5. [Integration with the app](#5-integration-with-the-app)
-6. [Results](#6-results)
-7. [Testing](#7-testing)
-8. [How to run](#8-how-to-run)
-9. [Limitations](#9-limitations)
-10. [References](#10-references)
-11. [Acknowledgments](#11-acknowledgments)
+6. [Where the code is](#6-where-the-code-is)
+7. [Results](#7-results)
+8. [Testing](#8-testing)
+9. [How to run](#9-how-to-run)
+10. [Limitations](#10-limitations)
+11. [References](#11-references)
+12. [Acknowledgments](#12-acknowledgments)
 
 ---
 
@@ -192,13 +193,50 @@ The first letter must also match, since people rarely misspell the first letter 
 - **Answer checking** (edit distance): a misspelled keyword in the student's answer still counts. ([local_ai_study_service.dart](lib/features/flashcards/data/services/local_ai_study_service.dart))
 - **Search** (edit distance): typos still find results, and the best matches are shown first. ([global_search_screen.dart](lib/features/home/presentation/screens/global_search_screen.dart))
 
+### Screenshots
+
+| Review weak topics (BFS) | Topics in this deck (DFS) | Search with a typo (edit distance) |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/review_weak_topics.png" width="260" alt="Session Complete screen with the Review weak topics card" /> | <img src="docs/screenshots/topics_in_this_deck.png" width="260" alt="Deck page with the Topics in this deck card" /> | <img src="docs/screenshots/typo_tolerant_search.png" width="260" alt="Search for colision finding the collision cards" /> |
+| The student missed 2 cards; Owli found 5 related ones. | The deck split into 4 topics, each with its progress. | "colision" still finds the 3 collision cards. |
+
 ---
 
-## 6. Results
+## 6. Where the code is
+
+**Algorithms**
+
+| File | What it contains |
+|---|---|
+| [lib/features/flashcards/domain/services/concept_graph.dart](lib/features/flashcards/domain/services/concept_graph.dart) | Algorithm 1: building the graph, BFS (`relatedTo`), DFS (`topicClusters`) |
+| [lib/core/algorithms/edit_distance.dart](lib/core/algorithms/edit_distance.dart) | Algorithm 2: edit distance and the typo rule |
+| [lib/core/algorithms/fuzzy_search.dart](lib/core/algorithms/fuzzy_search.dart) | Typo-tolerant search scoring (uses edit distance) |
+
+**App integration**
+
+| File | What changed |
+|---|---|
+| [study_session_screen.dart](lib/features/flashcards/presentation/screens/study_session_screen.dart) | Review weak topics card |
+| [deck_details_screen.dart](lib/features/flashcards/presentation/screens/deck_details_screen.dart) | Builds the graph; Topics in this deck section |
+| [local_ai_study_service.dart](lib/features/flashcards/data/services/local_ai_study_service.dart) | Answer checking with typos |
+| [global_search_screen.dart](lib/features/home/presentation/screens/global_search_screen.dart) | Search with typos and ranking |
+
+**Demo scripts and tests**
+
+| Folder | What it contains |
+|---|---|
+| [tools/concept_graph/](tools/concept_graph/) | Concept graph demo and the sample deck |
+| [tools/edit_distance/](tools/edit_distance/) | Edit distance demo (prints the DP table) |
+| [test/core/algorithms/](test/core/algorithms/) | Edit distance and search tests |
+| [test/features/flashcards/](test/features/flashcards/) | Concept graph, answer checking and weak-topic tests |
+
+---
+
+## 7. Results
 
 All results come from our demo scripts ([tools/](tools/)) on a 16-card "Data Structures Midterm" sample deck.
 
-### 6.1 Topics found by DFS
+### 7.1 Topics found by DFS
 
 ```mermaid
 graph LR
@@ -248,7 +286,7 @@ graph LR
 
 DFS found the same groups a person would: hashing, stacks, trees, queues and graph traversal.
 
-### 6.2 Review list from BFS
+### 7.2 Review list from BFS
 
 The student got c03 ("What does pop return?") and c11 ("What is a hash table?") wrong:
 
@@ -264,7 +302,7 @@ The student got c03 ("What does pop return?") and c11 ("What is a hash table?") 
 
 Before, the app would only offer c03 and c11 again.
 
-### 6.3 Answer checking
+### 7.3 Answer checking
 
 Correct answer: *"Photosynthesis converts sunlight into chemical energy."*
 
@@ -273,7 +311,7 @@ Correct answer: *"Photosynthesis converts sunlight into chemical energy."*
 | "photosynthesys converts sunlite to chemicle energi" | Wrong | **Correct** |
 | "Plants absorb water through their roots." | Wrong | Wrong |
 
-### 6.4 Search
+### 7.4 Search
 
 | Search | Before | After |
 |---|---|---|
@@ -283,7 +321,7 @@ Correct answer: *"Photosynthesis converts sunlight into chemical energy."*
 
 ---
 
-## 7. Testing
+## 8. Testing
 
 We wrote 51 tests for the algorithms and the new screens:
 
@@ -300,7 +338,7 @@ All **280** tests in the project pass, including ours.
 
 ---
 
-## 8. How to run
+## 9. How to run
 
 ```bash
 flutter pub get
@@ -318,7 +356,7 @@ dart tools/edit_distance/edit_distance_demo.dart
 
 ---
 
-## 9. Limitations
+## 10. Limitations
 
 - Cards only link if they use the same words: "LIFO" and "last in, first out" are not linked.
 - Sound-alike spellings aren't caught: "Fotosynthesis" doesn't match "photosynthesis".
@@ -327,7 +365,7 @@ dart tools/edit_distance/edit_distance_demo.dart
 
 ---
 
-## 10. References
+## 11. References
 
 1. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press. (Breadth-first search, depth-first search, dynamic programming.)
 2. Russell, S., & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* (4th ed.). Pearson. (Uninformed search: BFS and DFS.)
@@ -342,7 +380,7 @@ dart tools/edit_distance/edit_distance_demo.dart
 
 ---
 
-## 11. Acknowledgments
+## 12. Acknowledgments
 
 The Owli app was designed and built by the 3rd-year development team: **Edrian Angsioco**, **Nathaniel Abrigo**, **Von Andrei Lunar** and **Christine Nicole Miranda**. This project adds AI features on top of their work.
 
